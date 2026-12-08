@@ -17,3 +17,17 @@ Restart EcuFlash after copying.
 Read `ZA1JF00A-definition-list.ja.md` or `ZA1JF00A-definition-list.en.md` before tuning.
 
 **Warning:** Before changing the ROM, always keep a backup.
+
+## Sample maps
+
+Stock ROM, Ver.1.80r1.
+
+### Primary Open Loop Fueling
+
+![Primary Open Loop Fueling](images/primary-open-loop-fueling.png)
+
+### Base Timing B
+
+Ignition while cam control is working. Normal driving uses this map.
+
+![Base Timing B](images/base-timing-b.png)

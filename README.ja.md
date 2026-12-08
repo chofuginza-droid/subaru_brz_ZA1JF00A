@@ -15,3 +15,17 @@ Author: S.S
 調整の前に `ZA1JF00A-definition-list.ja.md` または `ZA1JF00A-definition-list.en.md` を読んでください。
 
 **Warning:** ROM を変更する前に、必ずバックアップを取ってください。
+
+## サンプル
+
+在庫 ROM、Ver.1.80r1。
+
+### Primary Open Loop Fueling
+
+![Primary Open Loop Fueling](images/primary-open-loop-fueling.png)
+
+### Base Timing B
+
+カムの制御が動いているあいだの点火。ふだんの走行はこちら。
+
+![Base Timing B](images/base-timing-b.png)
