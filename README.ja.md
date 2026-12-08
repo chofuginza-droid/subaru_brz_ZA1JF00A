@@ -18,7 +18,7 @@ Author: S.S
 
 ## サンプル
 
-在庫 ROM、Ver.1.80r1。
+純正 ROM、Ver.1.80r1。
 
 ### Primary Open Loop Fueling
 
