@@ -129,10 +129,12 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
     <table name="Y" address="104e94" elements="15" />
   </table>
   <table name="Base Timing A" address="1162c0">
+    <description>カムの制御が止まっているあいだの点火。始動直後でカムがまだ動いていないときと、カムの制御が止まったとき。ふだんの走行は Base Timing B。 Ignition while cam control is stopped: just after start, before the cams move, and when cam control has failed. Normal driving uses Base Timing B.</description>
     <table name="X" address="11622c" elements="14" />
     <table name="Y" address="116264" elements="23" />
   </table>
   <table name="Base Timing B" address="116498">
+    <description>カムの制御が動いているあいだの点火。ふだんの走行はこちら。カムの制御が止まっているあいだは Base Timing A。 Ignition while cam control is working. Normal driving uses this map. Base Timing A is used while cam control is stopped.</description>
     <table name="X" address="116404" elements="14" />
     <table name="Y" address="11643c" elements="23" />
   </table>
@@ -283,23 +285,23 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
     <table name="X" address="121f98" />
     <table name="Y" address="121fc8" />
   </table>
-  <table name="Intake Cam Advance Angle High Blend AVCS_" address="121bf8" category="Alpha - BRZ" type="3D" scaling="Advance(degrees)2">
-    <description>Read when blend is 0.4 or more. Below 0.3 the low-blend map is read. From 0.3 up to but not including 0.4 the previous choice is kept. Safe or Normal is not known.</description>
+  <table name="Intake Cam Advance Angle Low Knock AVCS_" address="121bf8" category="Alpha - BRZ" type="3D" scaling="Advance(degrees)2">
+    <description>カムの制御で、混ぜ率が 0.4 以上のときに読む。ノッキングが少ないときの角度。ふだんの走行はこちら。0.3 未満のときは High Knock を読む。 Read when the blend is 0.4 or more. Cam angle when knock is low. Normal driving uses this map. Below 0.3, High Knock is read.</description>
     <table name="Engine Load" address="121b58" type="X Axis" elements="16" scaling="g/rev"/>
     <table name="Engine Speed" address="121b98" type="Y Axis" elements="24" scaling="RPM"/>
   </table>
-  <table name="Intake Cam Advance Angle Low Blend AVCS_" address="121e18" category="Alpha - BRZ" type="3D" scaling="Advance(degrees)2">
-    <description>Read when blend is below 0.3. From 0.3 up to but not including 0.4 the previous choice is kept. Safe or Normal is not known.</description>
+  <table name="Intake Cam Advance Angle High Knock AVCS_" address="121e18" category="Alpha - BRZ" type="3D" scaling="Advance(degrees)2">
+    <description>カムの制御で、混ぜ率が 0.3 未満のときに読む。ノッキングが多いときの角度。0.4 以上のときは Low Knock を読む。 Read when the blend is below 0.3. Cam angle when knock is high. At 0.4 or more, Low Knock is read.</description>
     <table name="Engine Load" address="121d78" type="X Axis" elements="16" scaling="g/rev"/>
     <table name="Engine Speed" address="121db8" type="Y Axis" elements="24" scaling="RPM"/>
   </table>
-  <table name="Exhaust Cam Retard Angle High Blend AVCS_" address="1221f8" category="Alpha - BRZ" type="3D" scaling="RetardBRZ(degrees)u16">
-    <description>Read when blend is 0.4 or more. Below 0.3 the low-blend map is read. From 0.3 up to but not including 0.4 the previous choice is kept. Safe or Normal is not known.</description>
+  <table name="Exhaust Cam Retard Angle Low Knock AVCS_" address="1221f8" category="Alpha - BRZ" type="3D" scaling="RetardBRZ(degrees)u16">
+    <description>カムの制御で、混ぜ率が 0.4 以上のときに読む。ノッキングが少ないときの角度。ふだんの走行はこちら。0.3 未満のときは High Knock を読む。 Read when the blend is 0.4 or more. Cam angle when knock is low. Normal driving uses this map. Below 0.3, High Knock is read.</description>
     <table name="Engine Load" address="122158" type="X Axis" elements="16" scaling="g/rev"/>
     <table name="Engine Speed" address="122198" type="Y Axis" elements="24" scaling="RPM"/>
   </table>
-  <table name="Exhaust Cam Retard Angle Low Blend AVCS_" address="122598" category="Alpha - BRZ" type="3D" scaling="RetardBRZ(degrees)u16">
-    <description>Read when blend is below 0.3. From 0.3 up to but not including 0.4 the previous choice is kept. Safe or Normal is not known.</description>
+  <table name="Exhaust Cam Retard Angle High Knock AVCS_" address="122598" category="Alpha - BRZ" type="3D" scaling="RetardBRZ(degrees)u16">
+    <description>カムの制御で、混ぜ率が 0.3 未満のときに読む。ノッキングが多いときの角度。0.4 以上のときは Low Knock を読む。 Read when the blend is below 0.3. Cam angle when knock is high. At 0.4 or more, Low Knock is read.</description>
     <table name="Engine Load" address="1224f8" type="X Axis" elements="16" scaling="g/rev"/>
     <table name="Engine Speed" address="122538" type="Y Axis" elements="24" scaling="RPM"/>
   </table>
