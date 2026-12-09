@@ -27,10 +27,16 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
   <scaling name="PerInjectorBRZ" units="Injector Pulse Width Multiplier" toexpr="x*0.015625" frexpr="x/0.015625" format="%.4f" min="0" max="3.984375" inc="0.015625" storagetype="uint8" endian="big"/>
   <scaling name="TransientRetardBRZ" units="Ignition Timing Correction (degrees)" toexpr="x*0.3515625-50" frexpr="(x+50)/0.3515625" format="%.2f" min="-50" max="39.65" inc="0.3515625" storagetype="uint8" endian="big"/>
   <scaling name="TransientRetardTempBRZ" units="Multiplier" toexpr="x*0.0078125" frexpr="x/0.0078125" format="%.4f" min="0" max="1.9921875" inc="0.0078125" storagetype="uint8" endian="big"/>
+  <scaling name="FuelBlendCorrectionBRZ" units="Correction" toexpr="x*0.0078125-1" frexpr="(x+1)/0.0078125" format="%.4f" min="-1" max="0.9921875" inc="0.0078125" storagetype="uint8" endian="big"/>
   <table name="Primary Open Loop Fueling" address="111238">
     <description>2026-12-06 のログでは、空燃比の式で読んだ値が指令に近い。以前の番地 117064 は定義から外した。ZA1JF00A-definition-list.ja.md または ZA1JF00A-definition-list.en.md を見ること。 On the 2026-12-06 log, values read with the air-fuel formula are close to the commanded ratio. The previous address 117064 was removed from the definition. See ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md.</description>
     <table name="X" address="1111a8" elements="13" />
     <table name="Y" address="1111dc" elements="23" />
+  </table>
+  <table name="Open Loop Fueling Blend Correction" address="111408" category="Fueling - Primary Open Loop" type="3D" scaling="FuelBlendCorrectionBRZ">
+    <description>混ぜ率が 1 のときは燃料マップの補間結果に足さない。0 のときはこの値を足す。換算は生値÷128−1。生値 128 は 0。 When the blend is 1, nothing is added to the fuel-map interpolation. When the blend is 0, this value is added. Conversion is raw/128-1. Raw 128 is 0.</description>
+    <table name="Engine Load" address="111378" type="X Axis" elements="13" scaling="g/rev"/>
+    <table name="Engine Speed" address="1113ac" type="Y Axis" elements="23" scaling="RPM"/>
   </table>
   <table name="Front Oxygen Sensor Scaling" address="11e428">
     <table name="Y" address="11e3f4" />
@@ -129,12 +135,12 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
     <table name="Y" address="104e94" elements="15" />
   </table>
   <table name="Base Timing A" address="1162c0">
-    <description>カムの制御が止まっているあいだの点火。始動直後でカムがまだ動いていないときと、カムの制御が止まったとき。ふだんの走行は Base Timing B。 Ignition while cam control is stopped: just after start, before the cams move, and when cam control has failed. Normal driving uses Base Timing B.</description>
+    <description>参照結果は fff8aff8 に入る。後段の点火が読む fff8af98 は約 -20 度。 The lookup is stored at fff8aff8. Later ignition reads about -20 degrees at fff8af98.</description>
     <table name="X" address="11622c" elements="14" />
     <table name="Y" address="116264" elements="23" />
   </table>
   <table name="Base Timing B" address="116498">
-    <description>カムの制御が動いているあいだの点火。ふだんの走行はこちら。カムの制御が止まっているあいだは Base Timing A。 Ignition while cam control is working. Normal driving uses this map. Base Timing A is used while cam control is stopped.</description>
+    <description>参照結果は fff8aff4 に入る。後段の点火が読む fff8af98 は約 -20 度。 The lookup is stored at fff8aff4. Later ignition reads about -20 degrees at fff8af98.</description>
     <table name="X" address="116404" elements="14" />
     <table name="Y" address="11643c" elements="23" />
   </table>

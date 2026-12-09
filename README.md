@@ -28,6 +28,6 @@ Stock ROM, Ver.1.80r1.
 
 ### Base Timing B
 
-Ignition while cam control is working. Normal driving uses this map.
+The lookup is stored at fff8aff4. Later ignition reads about -20 degrees at fff8af98.
 
 ![Base Timing B](images/base-timing-b.png)

@@ -26,6 +26,6 @@ Author: S.S
 
 ### Base Timing B
 
-カムの制御が動いているあいだの点火。ふだんの走行はこちら。
+参照結果は fff8aff4 に入る。後段の点火が読む fff8af98 は約 -20 度。
 
 ![Base Timing B](images/base-timing-b.png)
