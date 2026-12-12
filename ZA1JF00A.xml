@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 2015 MT JDM. EcuFlash DEFINITION FILE FOR ZA1JF00A
-Author: S.S
+<!-- 2015 前期D型 MT JDM. EcuFlash DEFINITION FILE FOR ZA1JF00A
+Author: S.S  2026-09-27
 
-WARNING: Use at your own risk. The author is not responsible for any damage, injury, or failure resulting from the use of this definition.
+WARNING: この定義は上級者用です。利用は自己責任です。作者は、この定義の利用によって生じた損害、けが、故障について責任を負いません。
+気筒別の噴射補正 (Per Injector Pulse Width Compensation)、過渡の点火遅角 (Transient Ignition Retard)、インジェクター流量 BRZ (Injector Flow Scaling BRZ) は、番地は合っているが計算式が違っている。表示されている値を信じてはいけない。ZA1JF00A-definition-list.ja.md または ZA1JF00A-definition-list.en.md を見ること。
+This definition is for advanced users only. Use at your own risk. The author is not responsible for any damage, injury, or failure resulting from the use of this definition.
+For Per Injector Pulse Width Compensation, Transient Ignition Retard, and Injector Flow Scaling BRZ, the addresses are correct but the formulas are not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md.
 -->
 <rom>
   <romid>
@@ -23,10 +26,7 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
   <include>32BITBASE</include>
   <scaling name="MAFAfterStart(g/s)" units="g/s" toexpr="x*0.004577637" frexpr="x/0.004577637" format="%.1f" min="0" max="80" inc="0.1" storagetype="uint16" endian="big"/>
   <scaling name="RetardBRZ(degrees)u8" units="Retard (degrees)" toexpr="x-40" frexpr="x+40" format="%.2f" min="-40" max="40" inc="1" storagetype="uint8" endian="big"/>
-<scaling name="RetardBRZ(degrees)u16" units="Retard (degrees)" toexpr="x*0.0015258789" frexpr="x/0.0015258789" format="%.2f" min="0" max="100" inc="0.0015258789" storagetype="uint16" endian="big"/>
-  <scaling name="PerInjectorBRZ" units="Injector Pulse Width Multiplier" toexpr="x*0.015625" frexpr="x/0.015625" format="%.4f" min="0" max="3.984375" inc="0.015625" storagetype="uint8" endian="big"/>
-  <scaling name="TransientRetardBRZ" units="Ignition Timing Correction (degrees)" toexpr="x*0.3515625-50" frexpr="(x+50)/0.3515625" format="%.2f" min="-50" max="39.65" inc="0.3515625" storagetype="uint8" endian="big"/>
-  <scaling name="TransientRetardTempBRZ" units="Multiplier" toexpr="x*0.0078125" frexpr="x/0.0078125" format="%.4f" min="0" max="1.9921875" inc="0.0078125" storagetype="uint8" endian="big"/>
+  <scaling name="RetardBRZ(degrees)u16" units="Retard (degrees)" toexpr="x*0.0015258789" frexpr="x/0.0015258789" format="%.2f" min="0" max="100" inc="0.0015258789" storagetype="uint16" endian="big"/>
   <scaling name="FuelBlendCorrectionBRZ" units="Correction" toexpr="x*0.0078125-1" frexpr="(x+1)/0.0078125" format="%.4f" min="-1" max="0.9921875" inc="0.0078125" storagetype="uint8" endian="big"/>
   <table name="Primary Open Loop Fueling" address="111238">
     <description>2026-12-06 のログでは、空燃比の式で読んだ値が指令に近い。以前の番地 117064 は定義から外した。ZA1JF00A-definition-list.ja.md または ZA1JF00A-definition-list.en.md を見ること。 On the 2026-12-06 log, values read with the air-fuel formula are close to the commanded ratio. The previous address 117064 was removed from the definition. See ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md.</description>
@@ -53,37 +53,48 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
     <table name="X" address="112378" elements="5" />
     <table name="Y" address="11238c" elements="3" />
   </table>
-  <table name="Per Injector Pulse Width Compensation A" address="111620" scaling="PerInjectorBRZ">
-    <table name="X" address="1115cc" elements="9" scaling="ms"/>
-    <table name="Y" address="1115f0" elements="12" scaling="RPM"/>
+  <table name="Injector Flow Scaling BRZ" address="10c434">
+    <description>The address is correct but the formula is not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md</description>
   </table>
-  <table name="Per Injector Pulse Width Compensation B" address="1116e0" scaling="PerInjectorBRZ">
-    <table name="X" address="11168c" elements="9" scaling="ms"/>
-    <table name="Y" address="1116b0" elements="12" scaling="RPM"/>
+  <table name="Per Injector Pulse Width Compensation A" address="111620">
+    <description>The address is correct but the formula is not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md</description>
+    <table name="X" address="1115cc" elements="9" />
+    <table name="Y" address="1115f0" elements="12" />
   </table>
-  <table name="Per Injector Pulse Width Compensation C" address="1117a0" scaling="PerInjectorBRZ">
-    <table name="X" address="11174c" elements="9" scaling="ms"/>
-    <table name="Y" address="111770" elements="12" scaling="RPM"/>
+  <table name="Per Injector Pulse Width Compensation B" address="1116e0">
+    <description>The address is correct but the formula is not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md</description>
+    <table name="X" address="11168c" elements="9" />
+    <table name="Y" address="1116b0" elements="12" />
   </table>
-  <table name="Per Injector Pulse Width Compensation D" address="111860" scaling="PerInjectorBRZ">
-    <table name="X" address="11180c" elements="9" scaling="ms"/>
-    <table name="Y" address="111830" elements="12" scaling="RPM"/>
+  <table name="Per Injector Pulse Width Compensation C" address="1117a0">
+    <description>The address is correct but the formula is not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md</description>
+    <table name="X" address="11174c" elements="9" />
+    <table name="Y" address="111770" elements="12" />
   </table>
-  <table name="Per Injector Pulse Width Compensation E" address="111920" scaling="PerInjectorBRZ">
-    <table name="X" address="1118cc" elements="9" scaling="ms"/>
-    <table name="Y" address="1118f0" elements="12" scaling="RPM"/>
+  <table name="Per Injector Pulse Width Compensation D" address="111860">
+    <description>The address is correct but the formula is not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md</description>
+    <table name="X" address="11180c" elements="9" />
+    <table name="Y" address="111830" elements="12" />
   </table>
-  <table name="Per Injector Pulse Width Compensation F" address="1119e0" scaling="PerInjectorBRZ">
-    <table name="X" address="11198c" elements="9" scaling="ms"/>
-    <table name="Y" address="1119b0" elements="12" scaling="RPM"/>
+  <table name="Per Injector Pulse Width Compensation E" address="111920">
+    <description>The address is correct but the formula is not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md.</description>
+    <table name="X" address="1118cc" elements="9" />
+    <table name="Y" address="1118f0" elements="12" />
   </table>
-  <table name="Per Injector Pulse Width Compensation G" address="111aa0" scaling="PerInjectorBRZ">
-    <table name="X" address="111a4c" elements="9" scaling="ms"/>
-    <table name="Y" address="111a70" elements="12" scaling="RPM"/>
+  <table name="Per Injector Pulse Width Compensation F" address="1119e0">
+    <description>The address is correct but the formula is not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md.</description>
+    <table name="X" address="11198c" elements="9" />
+    <table name="Y" address="1119b0" elements="12" />
   </table>
-  <table name="Per Injector Pulse Width Compensation H" address="111b60" scaling="PerInjectorBRZ">
-    <table name="X" address="111b0c" elements="9" scaling="ms"/>
-    <table name="Y" address="111b30" elements="12" scaling="RPM"/>
+  <table name="Per Injector Pulse Width Compensation G" address="111aa0">
+    <description>The address is correct but the formula is not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md.</description>
+    <table name="X" address="111a4c" elements="9" />
+    <table name="Y" address="111a70" elements="12" />
+  </table>
+  <table name="Per Injector Pulse Width Compensation H" address="111b60">
+    <description>The address is correct but the formula is not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md.</description>
+    <table name="X" address="111b0c" elements="9" />
+    <table name="Y" address="111b30" elements="12" />
   </table>
   <table name="Cranking Fuel Injector Pulse Width A (ECT)_" address="1120a8" category="Fueling - Cranking" type="3D" level="1" scaling="InjectorPulseWidth(ms)">
     <table name="Coolant Temperature" address="10cd78" type="X Axis" elements="16" scaling="DegreesF"/>
@@ -117,6 +128,9 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
   </table>
   <table name="MAF Sensor Scaling" address="11e31c">
     <table name="Y" address="11e244" />
+  </table>
+  <table name="Manifold Pressure Sensor Scaling" address="11cad8">
+    <description>メモリの並びは倍率が先、切片が後。250 mmHg/V と -150 mmHg。電圧は ADC×5/65536。mmHg = -150 + 250×電圧。結果は fff87fa0。afe8e はこれに 0.1333 を掛けて kPa にする。 The first float is the multiplier, 250 mmHg/V, and the second is the offset, -150 mmHg. Volts are ADC×5/65536. mmHg = -150 + 250×volts. The result is fff87fa0. afe8e multiplies it by 0.1333 to make kPa.</description>
   </table>
   <table name="MAF Compensation (IAT)" address="104e0c">
     <table name="X" address="104dcc" elements="6" />
@@ -247,7 +261,7 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
     <table name="Y" address="110ad4" />
   </table>
   <table name="Total Injection Ratio Port Hot" address="110bcc">
-    <description>On this ROM the program clears the gate on every call, so this map is not read. From 60 up the ECU reads Warm. See ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md.</description>
+    <description>この ROM ではプログラムがゲートを毎回 0 にするので、この表は読まれない。60 以上では Warm を読む。ZA1JF00A-definition-list.ja.md または ZA1JF00A-definition-list.en.md を見ること。 On this ROM the program clears the gate on every call, so this map is not read. From 60 up the ECU reads Warm. See ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md.</description>
     <table name="X" address="110b74" />
     <table name="Y" address="110ba4" />
   </table>
@@ -267,13 +281,14 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
     <table name="X" address="1167b0" elements="9" />
     <table name="Y" address="1167d4" elements="9" />
   </table>
-  <table name="Transient Ignition Retard" address="116a98" scaling="TransientRetardBRZ">
-    <table name="X" address="116a1c" elements="7" scaling="g/rev"/>
-    <table name="Y" address="116a38" elements="24" scaling="RPM"/>
+  <table name="Transient Ignition Retard" address="116a98">
+    <description> The address is correct but the formula is not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md.</description>
+    <table name="X" address="116a1c" elements="7" />
+    <table name="Y" address="116a38" elements="24" />
   </table>
-  <table name="Transient Ignition Retard Temperature Compensation" address="1169ac" scaling="TransientRetardTempBRZ">
-    <table name="Coolant Temperature" address="116950" type="X Axis" elements="16" scaling="CoolantTemp(DegreesF)"/>
-    <table name="Intake Temperature" address="116990" type="Y Axis" elements="7" scaling="DegreesF"/>
+  <table name="Transient Ignition Retard Temperature Compensation" address="1169ac">
+    <table name="X" address="116950" elements="16" />
+    <table name="Y" address="116990" elements="7" />
   </table>
   <table name="Desired Overrun Mass Airflow A" address="119a14">
     <table name="X" address="119980" elements="21" />
@@ -383,7 +398,6 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
   <table name="(P0223) TPS B HIGH INPUT" address="11c308" />
   <table name="(P0230) FUEL PUMP PRIMARY CIRCUIT" address="11c2b4" />
   <table name="(P0300) RANDOM/MULTIPLE CYLINDER MISFIRE DETECTED" address="11bff0" />
-  <table name="(P0300) RANDOM/MULTIPLE CYLINDER MISFIRE DETECTED 2" address="11bffc" category="Diagnostic Trouble Codes" type="1D" scaling="PXXXX enable" />
   <table name="(P0327) KNOCK SENSOR 1 LOW INPUT" address="11c068" />
   <table name="(P0328) KNOCK SENSOR 1 HIGH INPUT" address="11c074" />
   <table name="(P0332) KNOCK SENSOR 2 LOW INPUT" address="11c050" />
