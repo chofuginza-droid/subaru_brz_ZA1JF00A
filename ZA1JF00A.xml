@@ -53,6 +53,9 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
     <table name="X" address="112378" elements="5" />
     <table name="Y" address="11238c" elements="3" />
   </table>
+  <table name="Injector Flow Scaling BRZ" address="10c434">
+    <description>The address is correct but the formula is not. Do not trust the displayed values. Read ZA1JF00A-definition-list.ja.md or ZA1JF00A-definition-list.en.md</description>
+  </table>
   <table name="Per Injector Pulse Width Compensation A" address="111620" scaling="PerInjectorBRZ">
     <table name="X" address="1115cc" elements="9" scaling="ms"/>
     <table name="Y" address="1115f0" elements="12" scaling="RPM"/>
@@ -117,6 +120,9 @@ WARNING: Use at your own risk. The author is not responsible for any damage, inj
   </table>
   <table name="MAF Sensor Scaling" address="11e31c">
     <table name="Y" address="11e244" />
+  </table>
+  <table name="Manifold Pressure Sensor Scaling" address="11cad8">
+    <description>メモリの並びは倍率が先、切片が後。250 mmHg/V と -150 mmHg。電圧は ADC×5/65536。mmHg = -150 + 250×電圧。結果は fff87fa0。afe8e はこれに 0.1333 を掛けて kPa にする。 The first float is the multiplier, 250 mmHg/V, and the second is the offset, -150 mmHg. Volts are ADC×5/65536. mmHg = -150 + 250×volts. The result is fff87fa0. afe8e multiplies it by 0.1333 to make kPa.</description>
   </table>
   <table name="MAF Compensation (IAT)" address="104e0c">
     <table name="X" address="104dcc" elements="6" />

@@ -18,11 +18,13 @@ Author: S.S
 | Speed Limiting A Intelligent | `13c35c` | 2行 | 上と同じ |
 | Speed Limiting B Intelligent | `13c368` | 2行 | 上と同じ |
 | MAF Sensor Scaling | `11e31c` | 電圧 `11e244` 54行 | 0.90V で 0.85g/s から 5.00V で 279.23g/s まで単調増加 |
+| Manifold Pressure Sensor Scaling | `11cad8` | 2点 | 先頭 250 mmHg/V、次 -150 mmHg。`2b2ea` は ADC を 5/65536 倍して電圧にし、mmHg = -150 + 250×電圧 を `fff87fa0` に書く。`afe8e` はその値に 0.1333 を掛けて kPa にする。同じ 250 と -150 は `1000cc` にもある。チャネル 12 の結果 `fff87fc0` を直接読む命令は無い |
 | MAF Compensation (IAT) | `104e0c` | 温度 `104dcc` 6列、空気量 `104de4` 10行 | 冷間はプラス補正、高温はマイナス補正 |
 | Timing Compensation (IAT) | `115274` | 温度 `115234` 16行 | -40℃で 0 度、高温側で最大約 -8 度 |
 | MAF Correction After Start (Neutral) | `11ad98` | 水温 `11ad4c` 11列、モード `11ad78` 8行 | モード1・2は冷間 40 g/s から高温 6 g/s。モード3以降は 8 g/s から 4 g/s |
 | MAF Correction After Start (In Gear) | `11ae94` | 水温 `11ae48` 11列、モード `11ae74` 8行 | モード1の冷間だけ 35 g/s。それ以外はニュートラルに近い |
 | Injector Latency | `112398` | 電圧 `112378` 5列、吸気圧 `11238c` 3行 | 6.5V で 3.24ms、16.5V で 0.49ms。吸気圧 -19.34 / 0 / 19.34 psi の3段は同じ |
+| Injector Flow Scaling BRZ | `10c434` | 定数 | 263.1。この浮動小数は純正 ROM に 1 つだけある。`112d8` は fr4÷fr5 を返す。`58f8e` と `a78d6` は 263.1 を fr5 にして燃料量をこの値で割る。`3d69e` は RAM の値に 263.1 を掛け、1000 で割る。`10ed28` の 50.0 は参照が無い。XML の画面は共通定義の `60000/x` のままなので約 228。この数は信じない。式は変えていない |
 | Cranking Fuel IPW Compensation (MAP) | `10d3c4` | 吸気圧 `10d39c` 10行 | 3.56psi で -75.8%、14.70psi で 0%。間はほぼ一定の刻み |
 | Coolant Temp Sensor Scaling | `11df4c` | 電圧 `11dedc` 28行 | 0.45V で 248°F（120℃）から 4.67V で -40°F。電圧が上がると温度が下がる |
 | Timing Compensation Per Cylinder A | `116cec` | 回転 `116c94` 16列、負荷 `116cd4` 6行 | 負荷 0.30 と 0.50 は 0 度。0.70 以上は 2400rpm 付近から最大 -3.87 度 |
@@ -72,14 +74,14 @@ Author: S.S
 
 | 表 | データ番地 | 理由 |
 | --- | --- | --- |
-| Injector Flow Scaling | 不明 `10ed28` | 流量の定数が1か所に定まらなかった。`10ed28` の中身は 50.0 で、それらしい値だが証明できていない |
-| MAF Compensation A/B (IAT) | 定義に無し | この ROM の定義は MAF Compensation (IAT) だけを参照している |
-| Manifold Pressure Sensor Scaling | 不明 `11f860` | 倍率と切片の組が多数あり、まだ 1 か所に絞れていない。`11f860` の中身は 0.0 で、この ROM の換算ではない |
+| Injector Flow Scaling | `10c468` | 12176.6 はこの純正 ROM に 1 つだけある。`13c428` のバイトは 2 なので、`58ba8` は `fff89370` にこの値を掛け、`11230` で 0 から 131072 のあいだに収め、`fff8a1e8` に書く。`fff89960` に掛ける側は通らない。掛けている RAM が燃料量とは分かっていないので、名前は付けない |
+| MAF Compensation A/B (IAT) | 定義に無し | 温度軸 -30、0、20、40、60、80℃ は `104dcc` に一つ。記述子は `b2ba0` だけで、`4a786` と `4f224` はどちらもこの記述子を `113dc` に渡す。`4f216` で条件が立つと `4f24a` へ飛び、この参照は実行されない。確認できた定義の MAF Compensation (IAT)（`104e0c`）がこの 1 枚 |
+| Manifold Pressure Sensor Scaling | `11cad8` | 上の確認できた定義へ移した。`11f860` の中身は 0.0 で、この換算ではない |
 | Knock Correction Advance Max A | 不明 `119c44` | 共通定義 `32BITBASE.xml` は負荷16×回転18、`ZA1JF00C.xml` は負荷14×回転23。この ROM の 14×23 は Base Timing A/B と `117064`。燃料マップは `111238` の 13×23。16×18 は要求トルク A だけ。ノック上限の表はこの形では特定していない。`117064` はノックにしていない |
 | 度の表 | `117064` | 負荷 `116fd0` 14列、回転 `117008` 23行。換算は生値×0.3515625、オフセット 0。結果は `fff8b23c`。この純正の ROM `114522` は 0 で、点火合計への加算は実行されない |
 | Tip-in Enrichment Compensation（18 点曲線） | 不明 `10efec`、`10f058`、`10f07c`、`10f09c` | `6523c` は `fff8b3ff` が 1 のとき記述子 `b5148`（`10efec`）と `b5170`（`10f07c`）、1 でないとき `b515c`（`10f058`）と `b5184`（`10f09c`）を `11358` で読む。`10efec` と `10f058` の 18 点は同じバイトで、x*0.004 だと 0.924ms から 2.424ms。軸 `10efa4` と `10f010` も同じ（0, 0.98, 1.95, …, 31.3）。`10f07c` と `10f09c` も同じで、16 点とも生値 0x2000。以前の「片方は全部 0」は、この ROM の中身とは違う。フラグを読むのは `4ef2c`、`4f712`、`4fbf8`、`5bc56`、`5bf80`、`64c82`、`6523c`。どれも読みだけで、直接の書き込みは見つかっていない。A と B のどちらがどちらかは決まらない |
 | Solenoid Control / Solenoid Duty | 不明 | 7×5 の未使用マップは `107f9c` の 1 枚だけ。2 つの名前を 1 枚に載せられない |
-| Injector Flow Scaling BRZ | 不明 | Injector Flow Scaling と同じで、流量の定数はまだ 1 か所に絞れていない |
+| Injector Flow Scaling BRZ | `10c434` | 上の確認できた定義へ移した |
 | CL to OL Transition with Delay (Accelerator) / (Base Pulse Width)、CL Delay | 不明 | 番地はまだ 1 か所に絞れていない |
 | A/F Learning #1 Limits、A/F Learning #1 Airflow Ranges A/B | 不明 | 番地はまだ 1 か所に絞れていない |
 | Hotstart Enrichment | 不明 | 番地はまだ 1 か所に絞れていない |

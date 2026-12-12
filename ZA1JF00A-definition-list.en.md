@@ -18,11 +18,13 @@ Author: S.S
 | Speed Limiting A Intelligent | `13c35c` | 2 points | Same as above |
 | Speed Limiting B Intelligent | `13c368` | 2 points | Same as above |
 | MAF Sensor Scaling | `11e31c` | Voltage `11e244` 54 points | Rises steadily from 0.85 g/s at 0.90 V to 279.23 g/s at 5.00 V |
+| Manifold Pressure Sensor Scaling | `11cad8` | 2 points | First float 250 mmHg/V, second -150 mmHg. `2b2ea` turns the ADC into volts by multiplying by 5/65536, then writes mmHg = -150 + 250×volts to `fff87fa0`. `afe8e` multiplies that value by 0.1333 to make kPa. The same 250 and -150 also sit at `1000cc`. No instruction directly reads channel 12's result at `fff87fc0` |
 | MAF Compensation (IAT) | `104e0c` | Temperature `104dcc` 6 points, airflow `104de4` 10 points | Positive compensation when cold, negative when hot |
 | Timing Compensation (IAT) | `115274` | Temperature `115234` 16 points | 0 degrees at -40°C, up to about -8 degrees on the hot side |
 | MAF Correction After Start (Neutral) | `11ad98` | Coolant `11ad4c` 11 points, mode `11ad78` 8 points | Modes 1 and 2 go from 40 g/s cold to 6 g/s hot. Mode 3 onward goes from 8 g/s to 4 g/s |
 | MAF Correction After Start (In Gear) | `11ae94` | Coolant `11ae48` 11 points, mode `11ae74` 8 points | Only mode 1 when cold is 35 g/s. The rest is close to neutral |
 | Injector Latency | `112398` | Voltage `112378` 5 points, manifold pressure `11238c` 3 points | 3.24 ms at 6.5 V, 0.49 ms at 16.5 V. The three pressure rows, -19.34 / 0 / 19.34 psi, are the same |
+| Injector Flow Scaling BRZ | `10c434` | Constant | 263.1. This float occurs once in the stock ROM. `112d8` returns fr4÷fr5. `58f8e` and `a78d6` put 263.1 in fr5 and divide the fuel quantity by it. `3d69e` multiplies a RAM value by 263.1 and divides by 1000. The 50.0 at `10ed28` has no reference. The XML screen keeps the shared formula `60000/x`, so it shows about 228. Do not trust that number. The formula is unchanged |
 | Cranking Fuel IPW Compensation (MAP) | `10d3c4` | Manifold pressure `10d39c` 10 points | -75.8% at 3.56 psi, 0% at 14.70 psi. The steps in between are nearly even |
 | Coolant Temp Sensor Scaling | `11df4c` | Voltage `11dedc` 28 points | 248°F (120°C) at 0.45 V down to -40°F at 4.67 V. Temperature falls as voltage rises |
 | Timing Compensation Per Cylinder A | `116cec` | RPM `116c94` 16 points, load `116cd4` 6 points | 0 degrees at load 0.30 and 0.50. From 0.70 up, up to -3.87 degrees around 2400 rpm |
@@ -72,14 +74,14 @@ Removed from the definition file. Where the place was not determined, the addres
 
 | Table | Data address | Reason |
 | --- | --- | --- |
-| Injector Flow Scaling | Unknown `10ed28` | The flow constant could not be pinned to one place. The contents at `10ed28` are 50.0, which is a plausible value, but it is not proven |
-| MAF Compensation A/B (IAT) | Not in the definition | This ROM's definition refers only to MAF Compensation (IAT) |
-| Manifold Pressure Sensor Scaling | Unknown `11f860` | There are many slope-and-offset pairs, and it has not yet been narrowed to one place. The contents at `11f860` are 0.0, which is not this ROM's conversion |
+| Injector Flow Scaling | `10c468` | 12176.6 occurs once in this stock ROM. The byte at `13c428` is 2, so `58ba8` multiplies `fff89370` by this value, `11230` clamps the product between 0 and 131072, and the result is stored at `fff8a1e8`. The side that multiplies `fff89960` does not run. The RAM being multiplied is not known to be a fuel quantity, so the constant is not named |
+| MAF Compensation A/B (IAT) | Not in the definition | The temperature axis -30, 0, 20, 40, 60, 80°C occurs once, at `104dcc`. The only descriptor is `b2ba0`. Both `4a786` and `4f224` pass that descriptor to `113dc`. When the compare at `4f216` is true, execution goes to `4f24a` and this lookup does not run. The one map is MAF Compensation (IAT) at `104e0c`, already in the confirmed list |
+| Manifold Pressure Sensor Scaling | `11cad8` | Moved to the confirmed list above. The contents at `11f860` are 0.0, which is not this conversion |
 | Knock Correction Advance Max A | Unknown `119c44` | The shared base `32BITBASE.xml` is load 16 × RPM 18, and `ZA1JF00C.xml` is load 14 × RPM 23. In this ROM the 14×23 maps are Base Timing A/B and `117064`. The fuel map is the 13×23 map at `111238`. The only 16×18 map is Requested Torque A. A knock-limit map of this shape has not been identified. `117064` is not named as knock |
 | Degree map | `117064` | Load `116fd0` 14 points, RPM `117008` 23 points. Conversion is raw×0.3515625, offset 0. The result is `fff8b23c`. On this stock ROM, byte `114522` is 0, so the add into the ignition sum does not run |
 | Tip-in Enrichment Compensation (18-point curve) | Unknown `10efec`, `10f058`, `10f07c`, `10f09c` | `6523c` calls `11358` on descriptors `b5148` (`10efec`) and `b5170` (`10f07c`) when `fff8b3ff` is 1, and on `b515c` (`10f058`) and `b5184` (`10f09c`) otherwise. The 18 points at `10efec` and `10f058` are the same bytes: 0.924 ms to 2.424 ms with x*0.004. Axes `10efa4` and `10f010` are also the same (0, 0.98, 1.95, …, 31.3). `10f07c` and `10f09c` are the same too, raw 0x2000 at all 16 points. The earlier note that one curve is all zeros does not match this ROM. The flag is read at `4ef2c`, `4f712`, `4fbf8`, `5bc56`, `5bf80`, `64c82`, and `6523c`. Every one of those is a read. No direct write was found. Which curve is A and which is B is still not determined |
 | Solenoid Control / Solenoid Duty | Unknown | There is only one unused 7×5 map, at `107f9c`. Two names cannot be placed on one map |
-| Injector Flow Scaling BRZ | Unknown | Same as Injector Flow Scaling: the flow constant has not yet been narrowed to one place |
+| Injector Flow Scaling BRZ | `10c434` | Moved to the confirmed list above |
 | CL to OL Transition with Delay (Accelerator) / (Base Pulse Width), CL Delay | Unknown | The address has not yet been narrowed to one place |
 | A/F Learning #1 Limits, A/F Learning #1 Airflow Ranges A/B | Unknown | The address has not yet been narrowed to one place |
 | Hotstart Enrichment | Unknown | The address has not yet been narrowed to one place |
